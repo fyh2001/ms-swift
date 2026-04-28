@@ -182,14 +182,30 @@ class SequenceParallel:
 
             _origin_flash_attention_mask = masking_utils.flash_attention_mask
 
-            def flash_attention_mask(*args, **kwargs):
+            def flash_attention_mask(
+                batch_size,
+                q_length,
+                kv_length,
+                q_offset,
+                kv_offset,
+                mask_function = masking_utils.causal_mask_function,
+                attention_mask = None,
+                **kwargs
+            ):
                 if self.world_size == 1:
-                    return _origin_flash_attention_mask(*args, **kwargs)
+                    return _origin_flash_attention_mask(
+                        batch_size = batch_size,
+                        q_length = q_length,
+                        kv_length = kv_length,
+                        q_offset = q_offset,
+                        kv_offset = kv_offset,
+                        mask_function = mask_function,
+                        attention_mask = attention_mask,
+                        **kwargs
+                    )
                 attention_mask = kwargs.get('attention_mask')
-                if attention_mask is not None:
-                    if attention_mask.all():
+                if attention_mask is not None and attention_mask.all(): 
                         attention_mask = None
-
                 return attention_mask
 
             masking_utils.flash_attention_mask = flash_attention_mask
