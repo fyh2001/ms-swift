@@ -203,6 +203,9 @@ class Gemma4Loader(ModelLoader):
 
     def get_model(self, model_dir: str, *args, **kwargs) -> PreTrainedModel:
         from transformers import Gemma4ForConditionalGeneration
+        Gemma4ForConditionalGeneration._support_flash_attn = True
+        from swift.utils.patches.gemma4_fa_patch import apply as _patch_gemma4_attention
+        _patch_gemma4_attention()
         self.auto_model_cls = self.auto_model_cls or Gemma4ForConditionalGeneration
         return super().get_model(model_dir, *args, **kwargs)
 
